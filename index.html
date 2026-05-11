@@ -1255,6 +1255,7 @@ function renderCard() {
     </div>
     <div class="reveal-area">
       <button class="btn btn-back" onclick="showCategory()">← Menu</button>
+      ${currentIdx > 0 ? `<button class="btn btn-next" onclick="prevCard()">← Prev</button>` : ''}
       <button class="btn btn-reveal" id="revealBtn" onclick="revealSteps()">Reveal Steps</button>
       <button class="btn btn-next" onclick="nextCard()">Next →</button>
       <span class="reveal-hint" id="revealHint">${currentIdx + 1} of ${queue.length}</span>
@@ -1273,6 +1274,15 @@ function revealSteps() {
   btn.disabled = true;
   revealedIds.add(recipe.id);
   document.getElementById('revealedCount').textContent = revealedIds.size;
+}
+
+function prevCard() {
+  if (currentIdx <= 0) return;
+  // remove last result if we're going back to a card already logged
+  if (sessionResults.length >= currentIdx) sessionResults.pop();
+  currentIdx--;
+  renderQueueBar();
+  renderCard();
 }
 
 function nextCard() {
