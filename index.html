@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baking Practicum — Step Recall Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0e0c;
+  --surface: #1a1814;
+  --surface2: #221f1b;
+  --border: rgba(255,255,255,0.07);
+  --gold: #c8943a;
+  --gold-dim: rgba(200,148,58,0.18);
+  --gold-glow: rgba(200,148,58,0.06);
+  --cream: #e8dfc8;
+  --muted: rgba(232,223,200,0.45);
+  --dim: rgba(232,223,200,0.2);
+  --green: #4a7c59;
+  --green-dim: rgba(74,124,89,0.2);
+  --red: #8c3a2a;
+  --red-dim: rgba(140,58,42,0.2);
+  --tag-bake: #2a3a5c;
+  --tag-fill: #3a2a4a;
+  --tag-finish: #2a4a3a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: 'JetBrains Mono', monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* subtle grid texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(200,148,58,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,148,58,0.015) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 1.4rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  position: sticky;
+  top: 0;
+  background: rgba(15,14,12,0.95);
+  backdrop-filter: blur(8px);
+  z-index: 10;
+}
+
+.logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.logo span { color: var(--cream); font-weight: 400; font-style: italic; }
+
+.header-meta {
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.progress-bar-wrap {
+  flex: 1;
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gold);
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+.score-display {
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.score-display strong { color: var(--gold); }
+
+/* CATEGORY SELECTOR */
+#categoryScreen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+#categoryScreen h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.2rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--cream);
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+#categoryScreen p {
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 2.5rem;
+  text-align: center;
+}
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  max-width: 800px;
+  width: 100%;
+  margin-bottom: 2rem;
+}
+
+.cat-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.2rem 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.cat-btn:hover { border-color: var(--gold); background: var(--gold-glow); }
+.cat-btn .cat-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--cream);
+}
+.cat-btn .cat-count {
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.cat-btn .cat-tag {
+  display: inline-block;
+  font-size: 0.58rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 2px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-top: 0.2rem;
+}
+.cat-tag.bake { background: var(--tag-bake); color: #8aaedc; }
+.cat-tag.fill { background: var(--tag-fill); color: #c0a0d8; }
+.cat-tag.finish { background: var(--tag-finish); color: #8abca0; }
+.cat-tag.all { background: var(--gold-dim); color: var(--gold); }
+
+.start-all-btn {
+  background: var(--gold);
+  color: var(--bg);
+  border: none;
+  border-radius: 5px;
+  padding: 0.8rem 2.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-weight: 500;
+  transition: opacity 0.2s;
+}
+.start-all-btn:hover { opacity: 0.85; }
+
+/* QUIZ SCREEN */
+#quizScreen {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.5rem 1.5rem 4rem;
+  position: relative;
+  z-index: 1;
+}
+
+.quiz-card {
+  width: 100%;
+  max-width: 760px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.quiz-card-header {
+  padding: 1.4rem 1.8rem 1.2rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.quiz-card-header h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--cream);
+  line-height: 1.1;
+}
+.quiz-card-header .recipe-subtitle {
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-style: italic;
+  margin-top: 0.3rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.9rem;
+}
+
+.quiz-meta-tags { display: flex; gap: 0.4rem; align-items: center; flex-shrink: 0; }
+.pill {
+  font-size: 0.58rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.55rem;
+  border-radius: 2px;
+}
+.pill.bake { background: var(--tag-bake); color: #8aaedc; }
+.pill.fill { background: var(--tag-fill); color: #c0a0d8; }
+.pill.finish { background: var(--tag-finish); color: #8abca0; }
+.pill.oven { background: var(--gold-dim); color: var(--gold); }
+.pill.plus { background: rgba(220,80,80,0.15); color: #e08080; }
+
+/* Ingredient list */
+.ing-section {
+  padding: 1.4rem 1.8rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.ing-section-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.9rem;
+}
+
+.ing-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.ing-list li {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--cream);
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.ing-order {
+  font-size: 0.6rem;
+  color: var(--gold);
+  min-width: 1.1rem;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* Steps reveal */
+.steps-section {
+  padding: 1.4rem 1.8rem;
+}
+
+.steps-prompt {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.steps-hidden {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.step-blur {
+  background: var(--surface2);
+  border-radius: 4px;
+  padding: 0.65rem 1rem;
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  filter: blur(5px);
+  user-select: none;
+  pointer-events: none;
+  transition: filter 0.4s ease;
+}
+.step-blur.shown {
+  filter: none;
+  pointer-events: auto;
+}
+
+.step-n {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--bg);
+  background: var(--gold);
+  min-width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+}
+.step-text { font-size: 0.78rem; line-height: 1.6; color: var(--cream); }
+
+.reveal-area {
+  padding: 1.2rem 1.8rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 4px;
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  transition: all 0.18s;
+  font-weight: 500;
+}
+
+.btn-reveal { background: var(--gold); color: var(--bg); }
+.btn-reveal:hover { opacity: 0.85; }
+.btn-reveal:disabled { background: var(--green); color: #fff; cursor: default; opacity: 1; }
+
+.btn-next { background: var(--surface2); color: var(--cream); border: 1px solid var(--border); }
+.btn-next:hover { border-color: var(--gold); color: var(--gold); }
+
+.btn-back { background: transparent; color: var(--muted); border: 1px solid var(--border); font-size: 0.65rem; }
+.btn-back:hover { color: var(--cream); border-color: var(--dim); }
+
+.reveal-hint {
+  font-size: 0.65rem;
+  color: var(--dim);
+  letter-spacing: 0.05em;
+  margin-left: auto;
+}
+
+/* Queue indicator */
+.queue-bar {
+  width: 100%;
+  max-width: 760px;
+  margin-bottom: 1.2rem;
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.queue-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: background 0.3s;
+  flex-shrink: 0;
+}
+.queue-dot.done { background: var(--green); }
+.queue-dot.current { background: var(--gold); }
+
+/* RESULTS SCREEN */
+#resultsScreen {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+#resultsScreen h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.5rem;
+  font-weight: 400;
+  font-style: italic;
+  margin-bottom: 0.5rem;
+}
+
+#resultsScreen .result-stat {
+  font-size: 4rem;
+  font-weight: 300;
+  color: var(--gold);
+  font-family: 'Cormorant Garamond', serif;
+  margin: 1rem 0 0.3rem;
+}
+
+#resultsScreen p {
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+}
+
+.results-list {
+  text-align: left;
+  max-width: 500px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.result-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.75rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--surface);
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.result-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.result-dot.revealed { background: var(--gold); }
+.result-dot.clean { background: var(--green); }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Baking Practicum <span>/ Step Recall</span></div>
+    <div class="header-meta">Cambridge School of Culinary Arts · 01/2026</div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <div class="score-display" id="scoreDisplay" style="display:none">
+    Revealed: <strong id="revealedCount">0</strong> / <span id="totalCount">0</span>
+  </div>
+</header>
+
+<!-- CATEGORY SCREEN -->
+<div id="categoryScreen">
+  <h2>What are you drilling today?</h2>
+  <p>Ingredients shown · Steps to recall · Whiteboard scope only</p>
+  <div class="cat-grid" id="catGrid"></div>
+  <button class="start-all-btn" onclick="startQuiz('all')">Shuffle All Recipes</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quizScreen">
+  <div class="queue-bar" id="queueBar"></div>
+  <div class="quiz-card" id="quizCard"></div>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div id="resultsScreen">
+  <h2>Session Complete</h2>
+  <div class="result-stat" id="resultStat"></div>
+  <p id="resultSub"></p>
+  <div class="results-list" id="resultsList"></div>
+  <button class="start-all-btn" onclick="showCategory()">Back to Menu</button>
+</div>
+
+<script>
+// ─── RECIPE DATA ─────────────────────────────────────────────────────────────
+// category: bake | fill | finish
+// plus: true = marked + on whiteboard (more time-intensive)
+// oven: temp string or null
+// ingredients: flat array in order of use
+// steps: string[]
+
+const RECIPES = [
+  // ══════════ BAKE ══════════
+  {
+    id: 'choc-cake',
+    name: 'Chocolate Cake',
+    subtitle: 'Creaming Method — sift dry, cream fat+sugar, alternate wet/dry',
+    category: 'bake', oven: '350°F', plus: false,
+    ingredients: [
+      '16 oz flour',
+      '4 oz natural cocoa powder',
+      '1½ tsp baking soda',
+      '1½ tsp baking powder',
+      '½ tsp salt',
+      '6 oz butter, soft',
+      '16 oz sugar',
+      '3 eggs',
+      '1½ tsp vanilla extract',
+      '18 oz buttermilk',
+    ],
+    steps: [
+      'Line two 8-inch round cake pans with parchment and grease. Preheat oven to 350°F.',
+      'In a large bowl, sift flour, cocoa powder, baking soda, baking powder, and salt together.',
+      'In a stand mixer with a paddle, beat butter and sugar until light and aerated.',
+      'Beat in eggs one at a time, then vanilla extract, scraping bowl after each addition.',
+      'Alternately add dry ingredients and buttermilk, beating after each addition, starting and ending with dry ingredients. Scrape bowl.',
+      'Pour batter into prepared pans. Bake until a skewer inserted in center removes clean, 35 to 40 minutes.',
+      'Rest in pans for 10 minutes, invert on a rack, and cool completely.',
+    ]
+  },
+  {
+    id: 'dacquoise',
+    name: 'Dacquoise',
+    subtitle: 'Nut meringue — whip whites, add sugar, fold in nuts',
+    category: 'bake', oven: '325°F', plus: false,
+    ingredients: [
+      '4 oz egg whites',
+      '4 oz sugar',
+      '2 tsp vanilla extract',
+      '4 oz nuts of choice, toasted and finely chopped',
+      '1 tbsp cornstarch (optional)',
+      '¼ tsp salt',
+    ],
+    steps: [
+      'Preheat oven to 325°F. Trace three 7-inch circles on parchment, invert on sheet pan.',
+      'In a stand mixer with a whisk, whip egg whites on high speed to soft peak stage.',
+      'Reduce to medium speed and add sugar tablespoon by tablespoon until stiff, glossy, and smooth. Add vanilla extract.',
+      'In a large bowl, combine nuts, cornstarch (if using), and salt.',
+      'Fold meringue into nuts until just combined and pipeable.',
+      'Spread or pipe batter on prepared pan. Bake until crisp on sides and slightly soft in center, 20 to 25 minutes. Cool completely.',
+    ]
+  },
+  {
+    id: 'enrich-bread',
+    name: 'Enriched Bread',
+    subtitle: 'High egg & fat — bloom yeast → dough hook → ferment → shape → proof → bake',
+    category: 'bake', oven: '350°F', plus: true,
+    ingredients: [
+      '0.25 oz active dry yeast',
+      '4.5 oz warm water',
+      '3 oz milk, warm',
+      '2 eggs, warm',
+      '3 oz butter, room temperature',
+      '20 oz flour',
+      '2 oz sugar',
+      '0.4 oz salt',
+    ],
+    steps: [
+      'Preheat oven to 350°F. In a small bowl, combine yeast and warm water. Stir until hydrated. Let sit until activated.',
+      'In a stand mixer with a dough hook, add yeast mixture, milk, eggs, butter, flour, and sugar. Mix until flour is hydrated. Add salt.',
+      'Knead until smooth, elastic, and passes the windowpane test, ~5 minutes, adding more flour if necessary.',
+      'Shape into a ball. Transfer to a lightly oiled container, cover, and ferment until doubled.',
+      'Degas. For retardation, refrigerate 8 to 12 hours or overnight. Degas again before using.',
+      'Bench rest dough on work surface until no longer elastic — and again any time during shaping if it springs back.',
+      'Portion dough as required by recipe.',
+      'Round, shape, and fill each portion as required by recipe.',
+      'Proof shaped dough in a warm place, covered, until doubled and barely springs back when pressed.',
+      'Brush with wash of choice. If required, slash top with a lame.',
+      'Bake until internal temperature reaches 190°F to 210°F. Cool completely.',
+    ]
+  },
+  {
+    id: 'genoise',
+    name: 'Génoise',
+    subtitle: 'Whole egg sponge — must be soaked with Simple Syrup',
+    category: 'bake', oven: '350°F', plus: false,
+    ingredients: [
+      '8 eggs',
+      '8 oz sugar',
+      '8 oz flour',
+      '1 tsp salt',
+      '2 oz clarified butter, melted, cooled',
+      '2 tsp vanilla extract (optional)',
+      'Simple Syrup (to soak before assembly)',
+    ],
+    steps: [
+      'Preheat oven to 350°F.',
+      'In a stand mixer with a whisk, whip eggs and sugar on high speed 5 to 7 minutes.',
+      'Reduce to medium speed and whip until light in color, aerated, and tripled in volume, 5 to 7 more minutes. Ribbon should hold on top of itself when dropped for 3 to 5 seconds.',
+      'In a large bowl, add ribboned egg mixture. Sift half of flour and salt over batter, fold until just incorporated. Repeat with remaining flour.',
+      'In a small bowl, combine clarified butter and vanilla (if using). Add a small scoop of batter and mix until smooth. Return to remaining batter and fold until just incorporated.',
+      'Set 2 ungreased 7-inch rings on a parchment-lined sheet pan. Fill three-quarters full. Bake until a skewer removes clean, 20 to 25 minutes.',
+      'Cool completely. Invert and remove paper. Run knife around edges and remove rings.',
+      'Before assembling, trim all brown crust and soak thoroughly with Simple Syrup.',
+    ]
+  },
+  {
+    id: 'hard-meringue',
+    name: 'Hard Meringue',
+    subtitle: '2:1 sugar:egg white — cooked syrup method, dried in low oven 2–3 hrs',
+    category: 'bake', oven: '200°F', plus: true,
+    ingredients: [
+      '8 oz sugar',
+      '4 oz water',
+      '4 oz egg whites',
+      '½ tsp cream of tartar',
+      'Pinch of salt',
+      'Flavor of choice',
+      'Color of choice',
+    ],
+    steps: [
+      'Preheat oven to 200°F.',
+      'In a small saucepan over high heat, combine sugar and water. Bring to boil, skim impurities, brush sides with water to prevent crystallization. Cook until softball stage, 238°F to 240°F.',
+      'Once syrup reaches 230°F to 232°F, in a stand mixer with a whisk, whip egg whites and cream of tartar to soft peak stage. Egg whites must reach soft peak at the same time syrup reaches softball stage.',
+      'While whipping, slowly pour cooked syrup into egg whites.',
+      'Whip until stiff, glossy, and cool.',
+      'Using a rubber scraper, fold in salt, flavor, and color.',
+      'Using a piping bag, pipe batter into shapes of choice on a parchment-lined sheet pan.',
+      'Dry in oven until crisp and hard, 2 to 3 hours. Remove and set aside until ready to use.',
+    ]
+  },
+  {
+    id: 'ladyfinger',
+    name: 'Ladyfinger Sponge',
+    subtitle: 'Separated egg sponge — whites and yolks whipped separately, then folded',
+    category: 'bake', oven: '375°F', plus: false,
+    ingredients: [
+      '8 egg whites',
+      '8 oz sugar, divided',
+      '8 egg yolks',
+      '8 oz flour',
+      '1 tsp salt',
+      "Confectioners' sugar for dusting (cookies only)",
+    ],
+    steps: [
+      'Preheat oven to 375°F.',
+      'In a stand mixer with a whisk, whip egg whites on high speed to soft peak stage. Reduce to medium and gradually add 4 oz sugar. Whip until stiff, glossy, and smooth.',
+      'In a large bowl with a hand whisk, whip egg yolks and remaining 4 oz sugar until aerated and pale.',
+      'Using a rubber scraper, lighten the yolk base with a small amount of meringue. Slide remaining meringue on top of batter.',
+      'Sift flour and salt over meringue and fold until fully incorporated.',
+      "Pipe into desired shape on parchment-lined pan. (Dust with confectioners' sugar if making cookies.) Bake.",
+    ]
+  },
+  {
+    id: 'choux',
+    name: 'Pâte à Choux',
+    subtitle: 'Panade on stove → cool → add eggs one by one until peanut butter texture',
+    category: 'bake', oven: '400°F', plus: false,
+    ingredients: [
+      '8 oz cold water',
+      '4 oz butter, ½-inch cubes',
+      '1 tsp salt',
+      '5 oz flour',
+      '4 to 5 eggs, lightly beaten',
+    ],
+    steps: [
+      'Preheat oven to 400°F.',
+      'In a medium saucepan over high heat, combine water, butter, and salt. Bring to boil, making sure all butter is melted before water boils.',
+      'Remove from heat and add flour all at once. Using a wooden spoon, stir to hydrate. Mixture will resemble mashed potatoes.',
+      'Return to medium heat. Stir vigorously until paste turns shiny, develops a film on the bottom, and starts sizzling lightly, 2 to 3 minutes.',
+      'In a stand mixer with a paddle, beat mixture until it reaches 140°F to 160°F, 1 to 2 minutes. Add egg equivalent of 1 at a time, mixing thoroughly after each addition until dough comes back together.',
+      'When dough is smooth, shiny, and pipeable (texture of peanut butter), it is ready. Cover with plastic film if not using immediately.',
+      'Pipe into shapes of choice on parchment-lined sheet pans with a large star tip.',
+      'Bake until dough rises, browns, and dries through, 20 to 25 minutes. For larger pieces, reduce to 350°F halfway through.',
+      'Cool completely. Fill and decorate.',
+    ]
+  },
+  {
+    id: 'brisee',
+    name: 'Pâte Brisée',
+    subtitle: 'Flaky pastry — sabler → papillon → fraisage → chill',
+    category: 'bake', oven: '400°F', plus: true,
+    ingredients: [
+      '16 oz flour',
+      '0.3 oz salt',
+      '8 oz butter, cold, ½-inch cubes',
+      '4 to 6 oz ice water',
+    ],
+    steps: [
+      'Preheat oven to 400°F.',
+      'Sabler: In a stand mixer with a paddle, combine flour and salt. Add cold butter and mix on low speed until butter is pea-sized.',
+      'Papillon: Add cold water and mix on low speed until dough just comes together. Add more water if needed. Do not overmix.',
+      'Fraisage: Transfer dough to work surface, gather into a square, and flatten with the heel of your hand until it comes together. Rotate and repeat once. Form into a disk.',
+      'Wrap in plastic film and refrigerate at least 30 minutes.',
+    ]
+  },
+  {
+    id: 'sucree',
+    name: 'Pâte Sucrée',
+    subtitle: 'Sweet and mealy pastry — sabler to crumbs → add egg → chill',
+    category: 'bake', oven: '325°F', plus: true,
+    ingredients: [
+      '12 oz flour',
+      "4 oz confectioners' sugar",
+      '1 tsp salt',
+      '8 oz butter, cold, ½-inch cubes',
+      '1 egg, lightly beaten',
+    ],
+    steps: [
+      'Preheat oven to 325°F.',
+      "Sabler: In a stand mixer with a paddle, combine flour, confectioners' sugar, and salt. Add cold butter and mix on low speed until completely broken down into very small pieces — mixture should resemble coarse crumbs.",
+      'Add egg and mix until incorporated, no butter chunks remain, and dough comes together. Do not overmix.',
+      'Scrape dough from bowl onto work surface, form into two disks, wrap in plastic film, and chill.',
+    ]
+  },
+  {
+    id: 'puff-full',
+    name: 'Puff Pastry: Full',
+    subtitle: 'Détrempe → lock in beurrage → 6 turns (rest every 2) → façonnage',
+    category: 'bake', oven: '425°F', plus: true,
+    ingredients: [
+      '20 oz flour',
+      '0.5 oz salt',
+      '1 oz butter, melted, cooled',
+      '10 oz cold water',
+      '16 oz butter, cold (beurrage — squared to 8-inch)',
+    ],
+    steps: [
+      'Détrempe: In a stand mixer with a paddle, combine flour and salt. On low speed, incorporate melted butter and most water. Scrape bowl. Add remaining water on dry bits. Briefly combine on low. Scrape onto work surface and knead 4 to 5 times into a round but not smooth ball. Cut an X on top, wrap in plastic, and refrigerate at least 30 minutes.',
+      'While détrempe chills, soften cold butter until pliable. Square off to an 8-inch square. Chill if needed. Butter and détrempe should be the same texture.',
+      'Pâton: Roll détrempe into a 12-inch square. Lay butter diagonally in center. Fold over four corners of dough to enclose butter completely. Pinch well to seal. Press pâton with palm of hand to flatten and seal.',
+      'Tourage (turns 1–2): Roll pâton into a 30-inch rectangle. Brush off excess flour. Fold into thirds like a business letter. Rotate so folded seam is on the right or left side, never top or bottom. Repeat to complete 2 turns. Wrap and refrigerate 30 to 45 minutes.',
+      'Repeat rolling, folding, and turning 4 more times for a total of 6 turns. Rest in refrigerator at least every 2 turns, more often if dough becomes soft or sticky.',
+      'Preheat oven to 425°F.',
+      'Façonnage: Roll dough ⅛ inch thick. Cut into shapes of choice with a sharp knife or pastry wheel — do not drag. Invert pieces on a parchment-lined sheet pan. Chill 30 to 45 minutes (refrigerator) or 5 to 10 minutes (freezer) until cold and firm.',
+      'Dorure. Bake until puffed and deep golden brown. For larger pieces, reduce heat to 350°F and continue until dry and crisp. Cool completely.',
+    ]
+  },
+  {
+    id: 'puff-quick',
+    name: 'Puff Pastry: Quick',
+    subtitle: 'All butter rubbed into flour → tourage 6 turns → façonnage',
+    category: 'bake', oven: '425°F', plus: true,
+    ingredients: [
+      '20 oz flour',
+      '0.5 oz salt',
+      '16 oz butter, cold, 1-inch cubes',
+      '1 oz butter, melted, cooled',
+      '10 oz cold water',
+    ],
+    steps: [
+      'In a stand mixer with a paddle, combine flour and salt. Add cold butter cubes and sabler until grape-size pieces.',
+      'With mixer running, add melted butter and most water in small additions, mixing until just combined. Scrape bowl and paddle. Add remaining water on dry bits. Combine on low speed.',
+      'Tourage (turns 1–2): On a floured surface, form dough into a square. If butter is soft, wrap and chill; otherwise roll out into a 30-inch rectangle. Brush off flour. Fold into thirds (business letter). Rotate so folded seam is on right or left side. Repeat to complete 2 turns. If soft, refrigerate 30 minutes.',
+      'Repeat rolling, folding, and turning 4 more times for a total of 6 turns. Rest in refrigerator at least every 2 turns.',
+      'Preheat oven to 425°F.',
+      'Façonnage: Roll dough ⅛ inch thick. Cut into shapes — do not drag. Invert on parchment-lined sheet pan. Chill 30 to 45 minutes (refrigerator) or 5 to 10 minutes (freezer) until cold and firm.',
+      'Dorure. Bake until puffed and deep golden brown. Reduce to 350°F for larger pieces until dry and crisp. Cool completely.',
+    ]
+  },
+  {
+    id: 'vanilla-cake',
+    name: 'Vanilla Cake',
+    subtitle: 'Creaming Method — sift dry, cream fat+sugar, alternate wet/dry',
+    category: 'bake', oven: '350°F', plus: false,
+    ingredients: [
+      '14 oz cake flour',
+      '1 tbsp baking powder',
+      '1½ tsp salt',
+      '9 oz butter, soft',
+      '14 oz sugar',
+      '5 eggs',
+      '0.5 oz vanilla extract',
+      '6 oz buttermilk',
+    ],
+    steps: [
+      'Preheat oven to 350°F. Line two 8-inch round cake pans with parchment and grease.',
+      'In a large bowl, sift cake flour, baking powder, and salt.',
+      'In a stand mixer with a paddle, beat butter and sugar until light and aerated.',
+      'Beat in eggs one at a time, then vanilla extract, scraping bowl after each addition.',
+      'Alternately add dry ingredients and buttermilk, beating after each addition, starting and ending with dry ingredients. Scrape bowl.',
+      'Pour batter into prepared pans. Bake until a skewer removes clean, 35 to 40 minutes.',
+      'Rest in pans for 10 minutes, invert on a rack, and cool completely.',
+    ]
+  },
+
+  // ══════════ FILL ══════════
+  {
+    id: 'bavarian',
+    name: 'Bavarian Cream',
+    subtitle: 'Crème Anglaise or fruit purée + gelatin + whipped cream → mold',
+    category: 'fill', oven: null, plus: true,
+    ingredients: [
+      '16 oz Crème Anglaise or fruit purée',
+      'Flavor of choice',
+      '2 tbsp powdered gelatin',
+      '4 oz cold water (to bloom gelatin)',
+      '16 oz heavy cream, soft peak stage',
+    ],
+    steps: [
+      'Bring base (Crème Anglaise or fruit purée) to 150°F — reheat if colder, cool down if just cooked.',
+      'Add flavor and hydrated gelatin. Stir to melt and cool to room temperature.',
+      'Using a rubber scraper, fold whipped cream into base.',
+      'Immediately transfer into an oiled mold. Chill until firm, 3 to 4 hours.',
+    ]
+  },
+  {
+    id: 'fr-bc',
+    name: 'Buttercream: French',
+    subtitle: 'Whole eggs + yolks whipped with softball syrup → beat in butter',
+    category: 'fill', oven: null, plus: false,
+    ingredients: [
+      '8 oz sugar',
+      '4 oz water',
+      '2 eggs',
+      '2 egg yolks',
+      '½ tsp salt',
+      '16 oz butter, soft',
+      'Flavor of choice',
+    ],
+    steps: [
+      'In a small saucepan over high heat, combine sugar and water. Bring to boil, skim impurities, brush sides with water. Cook until softball stage, 238°F to 240°F.',
+      'In a stand mixer with a whisk, whip eggs and egg yolks until light in color and tripled in volume.',
+      'While whipping, pour cooked syrup into egg mixture.',
+      'Whip until cool. Add salt.',
+      'Beat butter into egg mixture, 1 to 2 oz at a time.',
+      'If buttercream breaks: too warm → chill slightly and beat; too cold → warm over double boiler or blow torch and beat.',
+      'Add flavor of choice and beat well.',
+    ]
+  },
+  {
+    id: 'ital-bc',
+    name: 'Buttercream: Italian',
+    subtitle: 'Italian meringue base → beat in butter',
+    category: 'fill', oven: null, plus: false,
+    ingredients: [
+      '8 oz sugar',
+      '4 oz water',
+      '4 oz egg whites',
+      '½ tsp cream of tartar (optional)',
+      '½ tsp salt',
+      '16 oz butter, soft',
+      'Flavor of choice',
+    ],
+    steps: [
+      'In a small saucepan over high heat, combine sugar and water. Bring to boil, skim impurities, brush sides with water. Cook until softball stage, 238°F to 240°F.',
+      'Once syrup reaches 230°F to 232°F, in a stand mixer with a whisk, whip egg whites and cream of tartar to soft peak stage. Both must be ready at the same time.',
+      'While whipping, pour cooked syrup into egg whites.',
+      'Whip until stiff, glossy, and cool. Add salt.',
+      'Beat butter into meringue, 1 to 2 oz at a time.',
+      'If buttercream breaks: too warm → chill slightly and beat; too cold → warm over double boiler or blow torch and beat.',
+      'Add flavor of choice and beat well.',
+    ]
+  },
+  {
+    id: 'swiss-bc',
+    name: 'Buttercream: Swiss',
+    subtitle: 'Swiss meringue base (double boiler to 165°F) → beat in butter',
+    category: 'fill', oven: null, plus: false,
+    ingredients: [
+      '4 oz egg whites',
+      '8 oz sugar',
+      '½ tsp cream of tartar (optional)',
+      '½ tsp salt',
+      '16 oz butter, soft',
+      'Flavor of choice',
+    ],
+    steps: [
+      'In a stand mixer bowl, using a hand whisk, combine egg whites, sugar, and cream of tartar (if using).',
+      'Place bowl over a double boiler. Whisk until sugar dissolves, mixture is hot to touch, and reaches 165°F.',
+      'Transfer to stand mixer with a whisk. Whip at medium speed until stiff, glossy, and cool. Add salt.',
+      'Beat butter into meringue, 1 to 2 oz at a time.',
+      'If buttercream breaks: too warm → chill slightly and beat; too cold → warm over double boiler or blow torch and beat.',
+      'Add flavor of choice and beat well.',
+    ]
+  },
+  {
+    id: 'fruit-filling',
+    name: 'Fruit Filling',
+    subtitle: 'Starch-thickened fruit — cook fruit → slurry in thirds → cool',
+    category: 'fill', oven: null, plus: false,
+    ingredients: [
+      '16 oz fruit, cleaned, ½-inch dice',
+      '8 oz sugar',
+      '0.5 oz lemon juice (or more to taste)',
+      '1.5 oz cornstarch',
+      '3 oz cold water',
+      'Salt to taste',
+      'Extracts or liqueurs of choice (optional)',
+    ],
+    steps: [
+      'In a medium saucepan over medium heat, add fruit, sugar, and lemon juice. Bring to boil. Cook until fruit is soft, stirring occasionally.',
+      'In a small bowl, mix cornstarch and cold water until smooth (slurry).',
+      'Add approximately one-third slurry to fruit and bring to boil. Evaluate thickness. If too thin, add another one-third slurry and return to boil. Repeat if needed. Add salt, extracts or liqueurs, and more lemon juice to taste.',
+      'Remove from heat, transfer to a bowl, cover with plastic film, and cool completely.',
+    ]
+  },
+  {
+    id: 'lemon-curd',
+    name: 'Lemon Curd',
+    subtitle: 'Stirred custard — scald zest+juice → ribbon eggs → temper → cook to 190°F → strain over butter',
+    category: 'fill', oven: null, plus: false,
+    ingredients: [
+      'Zest of 1 lemon',
+      '4 oz lemon juice',
+      '2 eggs',
+      '2 egg yolks',
+      '4 oz sugar',
+      '¼ tsp salt',
+      '2 oz butter, ½-inch cubes',
+    ],
+    steps: [
+      'In a medium saucepan over medium heat, scald lemon zest and juice.',
+      'In a medium bowl with a hand whisk, ribbon eggs, egg yolks, sugar, and salt until smooth.',
+      'Temper egg mixture with 2 oz hot lemon juice, whisking constantly. Add egg mixture back to remaining juice, whisking constantly.',
+      'Return to medium heat and stir constantly with a rubber scraper until mixture thickens and reaches 190°F.',
+      'In a separate bowl, add butter and set a single-mesh strainer over it. Strain hot mixture over butter and mix until emulsified.',
+      'Cover with plastic film, vent, and cool completely.',
+    ]
+  },
+  {
+    id: 'pastry-cream',
+    name: 'Pastry Cream',
+    subtitle: 'Stirred custard + starch — scald milk → ribbon yolks+starch → temper → cook to boil → chill → beat smooth',
+    category: 'fill', oven: null, plus: false,
+    ingredients: [
+      '16 oz milk',
+      'Flavoring agents of choice (optional)',
+      '5 egg yolks',
+      '4 oz sugar',
+      'Pinch of salt',
+      '1.5 oz cornstarch',
+      '1 tsp vanilla extract (optional)',
+    ],
+    steps: [
+      'In a medium saucepan over medium-high heat, scald milk. If steeping, add flavoring agents and steep 30 minutes off heat.',
+      'In a medium bowl with a hand whisk, ribbon egg yolks, sugar, and salt until pale. Add cornstarch and mix until incorporated.',
+      'If steeped, strain and reheat milk. Temper yolk mixture with 4 oz hot milk, whisking constantly. Add egg mixture to remaining milk, whisking constantly.',
+      'Return to medium heat and cook, whisking constantly, until mixture boils.',
+      'If necessary, strain through a single-mesh strainer set over a large bowl.',
+      'Press plastic film directly on surface and make a steam vent. Refrigerate and thoroughly chill.',
+      'Once chilled, beat smooth with a rubber scraper (or stand mixer paddle for large batches).',
+      'Flavor with vanilla extract or other extracts.',
+    ]
+  },
+  {
+    id: 'mousse',
+    name: 'Mousse',
+    subtitle: 'Base + gelatin binder + Italian meringue + whipped cream lightener',
+    category: 'fill', oven: null, plus: true,
+    ingredients: [
+      '8 to 12 oz Crème Anglaise or fruit purée',
+      '2 tbsp powdered gelatin',
+      '4 oz cold water',
+      'Flavor of choice',
+      '½ recipe Italian Meringue',
+      '12 to 24 oz heavy cream',
+    ],
+    steps: [
+      'Prepare Crème Anglaise or fruit purée and bring to 150°F — reheat if colder, cool down if just cooked.',
+      'In a small bowl, combine gelatin and cold water and stir until hydrated.',
+      'In a large bowl, combine warm base with hydrated gelatin and stir until dissolved. Add flavor of choice.',
+      'Cool gelatinized base to room temperature, ensuring no gelatin lumps remain.',
+      'Using a rubber scraper, fold Italian Meringue into the room temperature base.',
+      'In a stand mixer with a whisk, whip heavy cream to soft peak stage. Fold into mousse.',
+      'Fill a piping bag and pipe immediately into shape of choice or into a mold.',
+    ]
+  },
+  {
+    id: 'ganache',
+    name: 'Ganache',
+    subtitle: 'Cream + inverted sugar → over chocolate → emulsify → add butter and flavor',
+    category: 'fill', oven: null, plus: false,
+    ingredients: [
+      '6 oz heavy cream',
+      '0.5 oz inverted sugar',
+      '6 oz dark chocolate, finely chopped',
+      '1 oz butter, soft',
+      'Pinch of salt',
+      'Flavor of choice',
+    ],
+    steps: [
+      'In a small saucepan over medium-high heat, add heavy cream and inverted sugar. Bring to boil.',
+      'In a large bowl, add finely chopped chocolate. Pour hot cream mixture over chocolate.',
+      'Using a rubber scraper, stir until emulsified.',
+      'Add butter, salt, and flavor of choice and stir until fully emulsified.',
+      'Cool to room temperature.',
+    ]
+  },
+  {
+    id: 'creme-anglaise',
+    name: 'Crème Anglaise',
+    subtitle: 'Stirred custard — scald cream → ribbon yolks → temper → nappe (180°F max) → strain over ice bath',
+    category: 'fill', oven: null, plus: false,
+    ingredients: [
+      '16 oz heavy cream',
+      'Flavoring agents of choice (optional)',
+      '5 egg yolks',
+      '4 oz sugar',
+      'Pinch of salt',
+      '1 tsp vanilla extract',
+    ],
+    steps: [
+      'Set a double-mesh strainer in a large bowl over an ice bath. In a medium saucepan over medium-high heat, scald heavy cream. If steeping, add flavoring agents (whole spices or citrus rind) and steep 30 minutes off heat.',
+      'In a medium bowl with a hand whisk, ribbon egg yolks, sugar, and salt until pale.',
+      'If steeped, strain and reheat cream. Temper yolk mixture with 4 oz hot cream, whisking constantly. Add egg mixture to remaining cream, whisking constantly.',
+      'Return to medium heat. Cook, stirring constantly with a rubber scraper, until sauce coats the back of a spoon (nappe stage). Do not exceed 180°F.',
+      'Strain through the double-mesh strainer into the bowl over the ice bath. Stir in vanilla extract or other flavor of choice.',
+      'Cover and cool completely. Chill in refrigerator 6 to 12 hours for optimal texture.',
+    ]
+  },
+  {
+    id: 'fruit-coulis',
+    name: 'Fruit Coulis',
+    subtitle: 'Cook fruit soft → blend → strain → adjust',
+    category: 'fill', oven: null, plus: false,
+    ingredients: [
+      '8 oz peeled and chopped fresh or frozen fruit',
+      '2 to 4 oz sugar',
+      'Pinch of salt',
+      'Lemon juice to taste',
+    ],
+    steps: [
+      'In a small saucepan over medium heat, add fruit, sugar, salt, and lemon juice (if using). Cook until soft. Very firm fruits may need 1 to 2 oz water.',
+      'In a blender, purée fruit until smooth.',
+      'If necessary, strain through a single-mesh strainer set over a medium bowl. Adjust sugar or lemon juice to balance flavor.',
+      'Cool completely.',
+    ]
+  },
+
+  // ══════════ FINISH ══════════
+  {
+    id: 'chantilly',
+    name: 'Chantilly Cream',
+    subtitle: 'Sweetened whipped cream — everything chilled, whip to stiff peak',
+    category: 'finish', oven: null, plus: false,
+    ingredients: [
+      '12 oz heavy cream',
+      "1.5 oz confectioners' sugar, sifted",
+      '1 tsp vanilla extract',
+      'Pinch of salt',
+    ],
+    steps: [
+      'In the chilled bowl of a stand mixer fitted with a chilled whisk, whip heavy cream on medium speed until it begins to thicken.',
+      "Add confectioners' sugar, vanilla extract, and salt. Whip until stiff peak stage.",
+      'Chill until ready to use.',
+    ]
+  },
+  {
+    id: 'fruit-glaze',
+    name: 'Fruit Glaze',
+    subtitle: 'Apricot jam + water → simmer → strain → use warm',
+    category: 'finish', oven: null, plus: false,
+    ingredients: [
+      '8 oz apricot jam or jelly',
+      '4 oz water',
+      '1 oz cognac, kirsch, or fruit liqueur (optional)',
+    ],
+    steps: [
+      'In a small saucepan over medium heat, add all ingredients and bring to simmer. Mix until smooth.',
+      'If necessary, strain through a double-mesh strainer set in a small bowl.',
+      'Use while warm. Reheat or adjust consistency with water if necessary.',
+    ]
+  },
+  {
+    id: 'ganache-finish',
+    name: 'Ganache (as glaze/finish)',
+    subtitle: 'Same recipe as fill — ratio of chocolate to cream controls consistency',
+    category: 'finish', oven: null, plus: false,
+    ingredients: [
+      '6 oz heavy cream',
+      '0.5 oz inverted sugar',
+      '6 oz dark chocolate, finely chopped',
+      '1 oz butter, soft',
+      'Pinch of salt',
+      'Flavor of choice',
+    ],
+    steps: [
+      'In a small saucepan over medium-high heat, add heavy cream and inverted sugar. Bring to boil.',
+      'In a large bowl, add finely chopped chocolate. Pour hot cream mixture over chocolate.',
+      'Using a rubber scraper, stir until emulsified.',
+      'Add butter, salt, and flavor of choice and stir until fully emulsified.',
+      'Cool to room temperature.',
+    ]
+  },
+  {
+    id: 'ital-meringue',
+    name: 'Italian Meringue',
+    subtitle: 'Hot syrup (softball) poured into whipping egg whites — timing is critical',
+    category: 'finish', oven: null, plus: false,
+    ingredients: [
+      '12 oz sugar',
+      '6 oz water',
+      '6 oz egg whites',
+      '¾ tsp cream of tartar (optional)',
+    ],
+    steps: [
+      'In a small saucepan over high heat, combine sugar and water. Bring to boil, skim impurities, brush sides with water to prevent crystallization. Cook until softball stage, 238°F to 240°F.',
+      'Once syrup reaches 230°F to 232°F, in a stand mixer with a whisk, whip egg whites and cream of tartar to soft peak stage. Both must reach their stage at the same time.',
+      'While whipping, slowly pour cooked syrup into egg whites.',
+      'Whip until stiff, glossy, and cool.',
+    ]
+  },
+];
+
+// ─── QUIZ STATE ───────────────────────────────────────────────────────────────
+let queue = [];
+let currentIdx = 0;
+let revealedIds = new Set();
+let sessionResults = [];
+
+// ─── CATEGORY SETUP ──────────────────────────────────────────────────────────
+const CATS = [
+  { key: 'bake',   label: 'Bake', tag: 'bake',   desc: 'Sponges, doughs, pastry shells' },
+  { key: 'fill',   label: 'Fill', tag: 'fill',   desc: 'Creams, custards, buttercreams' },
+  { key: 'finish', label: 'Finish', tag: 'finish', desc: 'Glazes, meringue, Chantilly' },
+];
+
+function showCategory() {
+  document.getElementById('categoryScreen').style.display = 'flex';
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('resultsScreen').style.display = 'none';
+  document.getElementById('scoreDisplay').style.display = 'none';
+  document.getElementById('progressFill').style.width = '0%';
+}
+
+function buildCategoryScreen() {
+  const grid = document.getElementById('catGrid');
+  grid.innerHTML = '';
+  CATS.forEach(cat => {
+    const recipes = RECIPES.filter(r => r.category === cat.key);
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn';
+    btn.innerHTML = `
+      <span class="cat-name">${cat.label}</span>
+      <span class="cat-count">${recipes.length} recipes</span>
+      <span class="cat-tag ${cat.tag}">${cat.desc}</span>
+    `;
+    btn.onclick = () => startQuiz(cat.key);
+    grid.appendChild(btn);
+  });
+
+  // Plus-only button
+  const plusBtn = document.createElement('button');
+  plusBtn.className = 'cat-btn';
+  const plusCount = RECIPES.filter(r => r.plus).length;
+  plusBtn.innerHTML = `
+    <span class="cat-name">+ Marked Only</span>
+    <span class="cat-count">${plusCount} recipes</span>
+    <span class="cat-tag all">Higher time cost on whiteboard</span>
+  `;
+  plusBtn.onclick = () => startQuiz('plus');
+  grid.appendChild(plusBtn);
+}
+
+// ─── QUIZ LOGIC ───────────────────────────────────────────────────────────────
+function startQuiz(filter) {
+  let pool;
+  if (filter === 'all') pool = [...RECIPES];
+  else if (filter === 'plus') pool = RECIPES.filter(r => r.plus);
+  else pool = RECIPES.filter(r => r.category === filter);
+
+  // shuffle
+  queue = pool.sort(() => Math.random() - 0.5);
+  currentIdx = 0;
+  revealedIds = new Set();
+  sessionResults = [];
+
+  document.getElementById('categoryScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'flex';
+  document.getElementById('resultsScreen').style.display = 'none';
+  document.getElementById('scoreDisplay').style.display = 'flex';
+  document.getElementById('totalCount').textContent = queue.length;
+  document.getElementById('revealedCount').textContent = 0;
+
+  renderQueueBar();
+  renderCard();
+}
+
+function renderQueueBar() {
+  const bar = document.getElementById('queueBar');
+  bar.innerHTML = '';
+  queue.forEach((r, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'queue-dot' +
+      (i < currentIdx ? ' done' : i === currentIdx ? ' current' : '');
+    bar.appendChild(dot);
+  });
+}
+
+function renderCard() {
+  updateProgress();
+  if (currentIdx >= queue.length) {
+    showResults();
+    return;
+  }
+
+  const recipe = queue[currentIdx];
+  const card = document.getElementById('quizCard');
+
+  const pills = [];
+  pills.push(`<span class="pill ${recipe.category}">${recipe.category}</span>`);
+  if (recipe.oven) pills.push(`<span class="pill oven">🌡 ${recipe.oven}</span>`);
+  if (recipe.plus) pills.push(`<span class="pill plus">+ time</span>`);
+
+  const ingsHTML = recipe.ingredients.map((ing, i) =>
+    `<li><span class="ing-order">${i+1}.</span>${ing}</li>`
+  ).join('');
+
+  const stepsHTML = recipe.steps.map((s, i) => `
+    <div class="step-blur" id="step-${i}">
+      <div class="step-n">${i+1}</div>
+      <div class="step-text">${s}</div>
+    </div>
+  `).join('');
+
+  card.innerHTML = `
+    <div class="quiz-card-header">
+      <div>
+        <h2>${recipe.name}</h2>
+        <div class="recipe-subtitle">${recipe.subtitle}</div>
+      </div>
+      <div class="quiz-meta-tags">${pills.join('')}</div>
+    </div>
+    <div class="ing-section">
+      <div class="ing-section-label">Ingredients — in order of use</div>
+      <ul class="ing-list">${ingsHTML}</ul>
+    </div>
+    <div class="steps-section">
+      <div class="steps-prompt">Recall the steps → then reveal to check</div>
+      <div class="steps-hidden" id="stepsContainer">${stepsHTML}</div>
+    </div>
+    <div class="reveal-area">
+      <button class="btn btn-back" onclick="showCategory()">← Menu</button>
+      <button class="btn btn-reveal" id="revealBtn" onclick="revealSteps()">Reveal Steps</button>
+      <button class="btn btn-next" onclick="nextCard()">Next →</button>
+      <span class="reveal-hint" id="revealHint">${currentIdx + 1} of ${queue.length}</span>
+    </div>
+  `;
+}
+
+function revealSteps() {
+  const recipe = queue[currentIdx];
+  const btn = document.getElementById('revealBtn');
+  recipe.steps.forEach((_, i) => {
+    const el = document.getElementById(`step-${i}`);
+    if (el) el.classList.add('shown');
+  });
+  btn.textContent = '✓ Revealed';
+  btn.disabled = true;
+  revealedIds.add(recipe.id);
+  document.getElementById('revealedCount').textContent = revealedIds.size;
+}
+
+function nextCard() {
+  const recipe = queue[currentIdx];
+  sessionResults.push({
+    name: recipe.name,
+    revealed: revealedIds.has(recipe.id)
+  });
+  currentIdx++;
+  renderQueueBar();
+  renderCard();
+}
+
+function updateProgress() {
+  const pct = queue.length ? (currentIdx / queue.length) * 100 : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// ─── RESULTS ─────────────────────────────────────────────────────────────────
+function showResults() {
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('resultsScreen').style.display = 'flex';
+  document.getElementById('progressFill').style.width = '100%';
+
+  const total = sessionResults.length;
+  const revealed = sessionResults.filter(r => r.revealed).length;
+  const clean = total - revealed;
+
+  document.getElementById('resultStat').textContent = `${clean} / ${total}`;
+  document.getElementById('resultSub').textContent =
+    clean === total ? 'Recalled without revealing — strong work' :
+    clean >= total * 0.7 ? 'Most recalled from memory' :
+    'Keep drilling — you\'ll get there';
+
+  const list = document.getElementById('resultsList');
+  list.innerHTML = sessionResults.map(r => `
+    <div class="result-row">
+      <div class="result-dot ${r.revealed ? 'revealed' : 'clean'}"></div>
+      <span>${r.name}</span>
+      <span style="margin-left:auto;font-size:0.65rem;color:var(--muted)">${r.revealed ? 'revealed' : 'recalled'}</span>
+    </div>
+  `).join('');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+buildCategoryScreen();
+showCategory();
+</script>
+</body>
+</html>
